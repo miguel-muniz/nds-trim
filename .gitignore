@@ -1,0 +1,39 @@
+# Local builds and CMake state
+/build/
+/build-*/
+/cmake-build-*/
+/out/
+/CMakeFiles/
+/CMakeCache.txt
+/Makefile
+/cmake_install.cmake
+/install_manifest.txt
+/CTestTestfile.cmake
+/DartConfiguration.tcl
+/Testing/
+/compile_commands.json
+/CMakeUserPresets.json
+
+# Executables and intermediate files
+/ndstrim
+/ndstrim.exe
+*.o
+*.obj
+*.pdb
+*.dSYM/
+
+# Cartridge images and saves
+*.[nN][dD][sS]
+*.[dD][sS][iI]
+*.[sS][rR][lL]
+*.[sS][aA][vV]
+
+# Python, editors and OS metadata
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
