@@ -7,7 +7,15 @@ Trim Nintendo DS, DSi-enhanced and DSi-exclusive cartridge images. Run from this
     ./build/ndstrim *.nds
 
 On Windows use `.\build\Release\ndstrim.exe` (Visual Studio) and explicit file paths. Preview with -n or --dry-run.
-Each copy goes beside its input as Game.trimmed.nds. Existing files are never overwritten.
+By default, each copy goes beside its input as `Game.trimmed.nds`.
+Use `-s` or `--suffix` to set the text before `.nds` for all inputs.
+Include the leading space inside the quotes for `Game (T).nds`.
+
+    ./build/ndstrim --suffix " (T)" "Game.nds"
+    ./build/ndstrim -s " (T)" *.nds
+
+The suffix must be nonempty and cannot contain slashes, backslashes or colons.
+ Existing files are never overwritten.
 Savings compare file sizes. Keeping both copies consumes extra disk space.
 
 ## Safety and compatibility
@@ -20,7 +28,7 @@ is zero it uses the furthest declared end, including the legacy DS area.
 Images without DSi program data or with inconsistent bounds are skipped.
 DSiWare packages are outside the scope of this tool. These checks cannot
 guarantee compatibility. Keep originals for archival checksums and test copies before use.
-Exit codes are 0 for success including no savings, 1 for any failed input, 2 for no input arguments.
+Exit codes are 0 for success including no savings, 1 for any failed input, 2 for invalid usage.
 
 ## Build
 

@@ -24,7 +24,7 @@ void read_exact(FILE* f, unsigned char* data, size_t n) {
         throw std::runtime_error("short read or I/O error");
 }
 
-void trim(const fs::path& path, bool preview) {
+void trim(const fs::path& path, bool preview, const fs::path& suffix) {
     if (!fs::is_regular_file(path)) throw std::runtime_error("expected a regular file");
     const auto size = fs::file_size(path);
     if (size < 512 || size > 0x40000000ULL) throw std::runtime_error("unsupported size");
@@ -91,7 +91,9 @@ void trim(const fs::path& path, bool preview) {
     }
     if (!preview) {
         auto dest=path;
-        dest.replace_extension(".trimmed.nds");
+        dest.replace_extension();
+        dest += suffix;
+        dest += ".nds";
         if (std::fseek(in.get(),0,SEEK_SET)) throw std::runtime_error("rewind failed");
         File out(open_file(dest,true),std::fclose);
         if (!out) throw std::runtime_error("output exists or cannot be created");
@@ -130,22 +132,36 @@ int wmain(int argc, wchar_t** argv) {
 int main(int argc, char** argv) {
 #endif
     bool preview=false, options=true;
+    fs::path suffix(".trimmed");
     std::vector<fs::path> files;
     for(int i=1;i<argc;++i) {
         fs::path p(argv[i]);
         if(options && p=="--") options=false;
         else if(options && (p=="--dry-run" || p=="-n")) preview=true;
+        else if(options && (p=="--suffix" || p=="-s")) {
+            if (++i == argc) {
+                std::cerr << "--suffix requires a value\n";
+                return 2;
+            }
+            suffix = argv[i];
+            if (suffix.empty() || suffix.u8string().find_first_of("/\\:") != std::string::npos) {
+                std::cerr << "Use a nonempty suffix without path separators or colons\n";
+                return 2;
+            }
+        }
         else if(options && (p=="--help" || p=="-h")) {
-            std::cout<<"Usage: ndstrim [-n|--dry-run] [--] FILE.nds ...\n"
+            std::cout<<"Usage: ndstrim [-n|--dry-run] [-s TEXT] [--] FILE.nds ...\n"
                        "Supports DS, DSi-enhanced and DSi-exclusive cartridges.\n"
-                       "Creates sibling .trimmed.nds copies. -n previews savings only.\n";
+                       "-s, --suffix TEXT  Append TEXT before .nds (default: .trimmed).\n"
+                       "Example: ndstrim -s \" (T)\" Game.nds -> Game (T).nds\n"
+                       "-n previews savings only.\n";
             return 0;
         } else files.push_back(p);
     }
-    if(files.empty()) { std::cerr<<"Usage: ndstrim [-n] FILE.nds ...\n"; return 2; }
+    if(files.empty()) { std::cerr<<"Usage: ndstrim [-n] [-s TEXT] FILE.nds ...\n"; return 2; }
     int status=0;
     for(const auto& p:files) {
-        try { std::cout<<p.u8string()<<": "; trim(p,preview); }
+        try { std::cout<<p.u8string()<<": "; trim(p,preview,suffix); }
         catch(const std::exception& e) { std::cout<<e.what()<<"\n"; status=1; }
     }
     return status;

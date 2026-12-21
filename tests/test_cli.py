@@ -38,6 +38,17 @@ with tempfile.TemporaryDirectory() as d:
         run(1,p)
         assert out.read_bytes()==b'existing'
         out.unlink()
+    tagged = p.with_name('test game (T).nds')
+    run(0, '-n', '--suffix', ' (T)', p)
+    assert not tagged.exists()
+    run(0, '-s', ' (T)', p)
+    assert tagged.read_bytes() == data[:33280] and not out.exists()
+    run(1, '--suffix', ' (T)', p)
+    run(0, '--suffix', '(T)', p)
+    assert p.with_name('test game(T).nds').read_bytes() == data[:33280]
+    run(2, p, '-s')
+    for bad in ('', '../file', 'a:b', r'a\b'):
+        run(2, '--suffix', bad, p)
     for unit in (2,3):
         for total in (0, 0x110000):
             data = sample(unit)
